@@ -1,7 +1,10 @@
-package ch.supsi.memory.frontend.view;
+package ch.supsi.memory.frontend.view.fx;
 
+import ch.supsi.memory.frontend.controller.GameEvent;
 import ch.supsi.memory.frontend.model.AbstractModel;
 import ch.supsi.memory.frontend.model.GameModel;
+import ch.supsi.memory.frontend.view.AbstractDataView;
+import ch.supsi.memory.frontend.view.UncontrolledFxView;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -14,7 +17,9 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-public class UserFeedbackViewFxml implements UncontrolledFxView {
+// this class seems to be the displayed out messagge class
+
+public class UserFeedbackViewFxml extends AbstractDataView implements UncontrolledFxView {
 
     private static UserFeedbackViewFxml myself;
 
@@ -59,12 +64,8 @@ public class UserFeedbackViewFxml implements UncontrolledFxView {
     }
 
     @Override
-    public void update() {
-        // get your data from the model, if needed
-        // then update this view here
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-        Date date = new Date(System.currentTimeMillis());
-        this.userFeedbackBar.setText(" updated on..." + dateFormat.format(date));
+    public void update(GameEvent event) {
+        userFeedbackBar.setText(event.getMessage());
+        super.update(event);
     }
-
 }

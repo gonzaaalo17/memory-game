@@ -4,3 +4,7 @@ target
 out
 .DS_Store
 *.Identifier
+
+# others
+status.txt
+git_routine.txt
