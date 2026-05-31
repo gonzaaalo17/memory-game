@@ -3,7 +3,7 @@ package ch.supsi.memory.backend.application;
 import ch.supsi.memory.backend.business.Board;
 import ch.supsi.memory.backend.dataaccess.ClusterSizeException;
 import ch.supsi.memory.backend.business.GameModel;
-import ch.supsi.memory.backend.dataaccess.FileManager;
+import ch.supsi.memory.backend.business.FileManagerModel;
 import ch.supsi.memory.backend.dataaccess.InvalidLanguageException;
 
 import java.io.IOException;
@@ -16,12 +16,16 @@ public class GameController {
      */
 
     private static GameController myself;
-    private GameBusinessInterface gameModel;
-    private FileManager fileManager;
-    private PreferencesController preferencesController;
-    private PreferencesBusinessInterface preferences;
 
-    protected GameController() {}
+    private GameBusinessInterface gameModel;
+    private FileManagerBusinessInterface fileManager;
+    private PreferencesController preferencesController;
+
+    protected GameController() {
+        gameModel = GameModel.getInstance();
+        fileManager = FileManagerModel.getInstance();
+        preferencesController = PreferencesController.getInstance();
+    }
 
     public static GameController getInstance() {
         if (myself == null) {
@@ -35,23 +39,23 @@ public class GameController {
      * instead of in constructor. This is because they have to be instanced in a certain order, as gameModel has
      * to be instance once we have the clusterSize, which is retrieved from fileManager.
      */
-    private void getGameModelInstance(int clusterSize) {
+    /*private void getGameModelInstance(int clusterSize) {
         this.gameModel = GameModel.getInstance(clusterSize);
     }
 
     private void getFileManagerInstance() {
-        this.fileManager = FileManager.getInstance();
+        this.fileManager = FileManagerModel.getInstance();
     }
 
     private void getPreferencesControllerInstance() {
         this.preferencesController = PreferencesController.getInstance();
-    }
+    }*/
 
     /**
      * Delegates task on FileManager and fileManager on UserPreferences.
      */
-    private PreferencesBusinessInterface loadPreferences() throws IOException, InvalidLanguageException, ClusterSizeException {
-        return this.preferencesController.loadPreferences();
+    private void loadPreferences() throws IOException, InvalidLanguageException, ClusterSizeException {
+        this.preferencesController.loadPreferences();
     }
 
     /**
@@ -64,14 +68,19 @@ public class GameController {
      */
     public void saveGame(Path path) throws IOException {
         // Instance file manager
-        this.getFileManagerInstance();
+        //this.getFileManagerInstance();
 
         Board currentBoard = this.gameModel.saveBoardState();
 
         SavedGame savedGame = new SavedGame(
             currentBoard,
-            this.preferences.getClusterSize()
+            this.gameModel.getClusterSize()
         );
+
+        // Normalize board means flip each card that is Flipped but not matched
+        // if we dont do that in the file that we will load could be some cards
+        // that are flipped up but not matched to each other
+        savedGame.normalizeBoard();
 
         this.fileManager.saveGame(path, savedGame);
 
@@ -87,11 +96,9 @@ public class GameController {
         return loadedGame;
     }
 
-    /**
-     * Delegates task on gameModel. To be used at start of a game.
-     */
-    private void initGame() throws ClusterSizeException {
-        this.gameModel.initGame();
+    //Make a new game (doesn't matter if there is a game in working)
+    public void initGame() throws ClusterSizeException {
+        this.gameModel.initGame(this.preferencesController.getClusterSize());
     }
 
     public void startApplicationWithLoadedGame(Path path) throws ClusterSizeException, ClassNotFoundException, IOException {
@@ -106,14 +113,11 @@ public class GameController {
         * 
         * As said, this method can be called at any time of runtime, not necessarily at the beginning.
         */
-        
-        // First step is to see if there are no changes left to save
-        if (this.gameModel.hasUnsavedChanges()) {
-            throw new UnsavedGameException(); // Notify frontend to warn user to save changes
-        }
+
+        // Here I have eliminated check on Unsaved changes as frontend does that already
 
         // Instance file manager
-        this.getFileManagerInstance();
+        //this.getFileManagerInstance();
 
         SavedGame loadedGame;
         loadedGame = loadGame(path);
@@ -123,63 +127,51 @@ public class GameController {
         Board loadedBoard = loadedGame.getBoard();
 
         // Resets instance so that clusterSize changes - static method as we need to reset singleton
-        GameModel.resetInstance();
+        //GameModel.resetInstance();
+
+        if (loadedBoard.getRows() != 8 || loadedBoard.getColumns() != 6)
+            throw new IllegalStateException();
 
         // Instance gameModel class with new cluster size
-        this.getGameModelInstance(clusterSize);
+        //this.getGameModelInstance(clusterSize);
 
         // Put loaded board on new instance
-        this.gameModel.loadBoard(loadedBoard);
+        this.gameModel.loadBoardAndCluster(loadedBoard, clusterSize);
 
         // Starts game
-        this.initGame();
+        //this.initGame();
     }
 
     public void startApplication() {
-        /**
-         * This method is still not yet completed and needs refactor probably. Specially for
-         * what to do with language and how to manage startup with loaded file.
-         *
-         * But the idea is that it initializes the application at startup.
-         * This method is intended to be called once by the frontend when the application starts.
-         * It loads user preferences from the file system (cold reload), initializes the game model
-         * with those preferences, and optionally loads a previously saved game state.
-         * The method ensures that configuration changes (e.g., language, cluster size) are only
-         * applied at application startup, requiring a restart to take effect.
-         */
-
-        // Instance preferencesController class
-        this.getPreferencesControllerInstance();
-
+        //This method only load the preferences from the preferences file
         try {
             // Read preferences to get clsuterSize
-            this.preferences = this.loadPreferences();
-            int clusterSize = this.preferences.getClusterSize();
-
-            // Instance gameModel class
-            this.getGameModelInstance(clusterSize);
-
-            // Starts game
-            this.initGame();
-
+            this.loadPreferences();
         } catch (IOException | InvalidLanguageException | ClusterSizeException e) {
             /**
              * This is part of requirement 10: for corrupted preferences.
              * If correupted preferences are detected they are all wrapped into a common
              * exception with explainatory message and it is handled by frontend to close app.
              */
-
             throw new InvalidPreferencesException(e); // This has to be managed by frontend and close app
         }
     }
 
     // Method for frontend to know ifcan close app (logic explained in GameModel)
     // Part of requirement close app cleanly. 
-    public boolean canCloseApplication() {
+    public boolean hasSavedChanges() {
         if (this.gameModel.hasUnsavedChanges()){
             return false;
         }
         return true;
+    }
+
+    // Frontend needs to check this on every flip to see when to finish game
+    // Has to:
+    // 1. gameCOntroller.flip()
+    // 2. gameController.isGameFinished() - checks it in real time
+    public boolean isGameFinished() {
+        return gameModel.isGameFinished();
     }
 
     public boolean flip(int[] coords) {

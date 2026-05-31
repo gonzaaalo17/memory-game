@@ -35,6 +35,10 @@ public class MainFx extends Application {
     // dialog abstraction
     private  final InfoDialogView showDialog;
 
+    //this command is a field cause the X button of the window need to
+    // quit safely
+    private Command quitCommand;
+
     public MainFx() {
         // GAME MODEL
         this.gameModel = GameModel.getInstance();
@@ -58,7 +62,7 @@ public class MainFx extends Application {
         // DIALOGS
         this.showDialog = InfoDialogViewFxml.getInstance();
 
-        gameEventController.startApplication();
+        //gameEventController.startApplication();
 
         // COMMANDS
         HashMap<String, Command> commands = new HashMap<>();
@@ -75,17 +79,24 @@ public class MainFx extends Application {
         Command changeClusterSize = new ChangeClusterCommand(this.preferencesEventController);
         commands.put("changeClusterSize",changeClusterSize);
 
+        
         Command newGameCommand = new NewGameCommand(this.gameEventController);
         commands.put("newGame", newGameCommand);
 
-        Command quitCommand = new QuitCommand(this.gameEventController);
-        commands.put("quitGame", quitCommand);
+        this.quitCommand = new QuitCommand(this.gameEventController);
+        commands.put("quitGame", this.quitCommand);
 
         Command loadCommand = new LoadCommand(this.gameEventController);
         commands.put("loadGame", loadCommand);
 
         Command dialogCommand = new ShowInfoDialogCommand(this.showDialog);
         commands.put("dialog", dialogCommand);
+
+        Command saveAsCommand = new SaveAsCommand(this.gameEventController/*, this.showDialog*/);
+        commands.put("saveAsGame", saveAsCommand);
+
+        // We start all the backend
+
 
         // SCAFFOLDING of M-V-C
         this.menuBarView.initialize(commands, this.gameModel);
@@ -95,10 +106,12 @@ public class MainFx extends Application {
         this.preferencesView.initialize(commands,preferencesModel);
 
         // Adding to the eventBus all the views that need to be updated every game event occurs
-        List<DataView> views = List.of(this.menuBarView, this.gameBoardView, this.userFeedbackView,this.toolBarView);
+        List<DataView> views = List.of(this.menuBarView, this.gameBoardView, this.userFeedbackView,this.toolBarView,this.preferencesView);
         for(DataView view : views)
             eventViews.subscribe(view);
 
+        // at the end of everything we start the game
+        new StartCommand(this.gameEventController).execute();
     }
 
     @Override
@@ -106,17 +119,11 @@ public class MainFx extends Application {
         // handle the main window close request
         // in real life, this event should not be dealt with here!
         // it should actually be delegated to a suitable ExitController!
-        primaryStage.setOnCloseRequest(
-                windowEvent -> {
-                    // consume the window event (the main window would be closed otherwise no matter what)
-                    windowEvent.consume();
+        primaryStage.setOnCloseRequest(event -> {
+            event.consume();
+            this.quitCommand.execute();
+        });
 
-                    // quit the app
-                    // remove this hard close
-                    // delegate the work to a suitable controller
-                    primaryStage.close();
-                }
-        );
 
         // SCAFFOLDING OF MAIN PANE
         BorderPane mainBorderPane = new BorderPane();

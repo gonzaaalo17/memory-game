@@ -6,6 +6,11 @@ import ch.supsi.memory.frontend.view.DataView;
 
 import java.util.List;
 
+/*
+ * this class manage all the game events in the preferences context deciding
+ * what to do in case the failed or not,and they communicate it to the eventBus
+ */
+
 public class PreferencesController extends AbstractController implements PreferencesEventController {
 
     private static PreferencesController myself;
@@ -43,6 +48,27 @@ public class PreferencesController extends AbstractController implements Prefere
 
         this.preferencesModel.changeCluster(size);
         this.publish(GameEvent.CLUSTER_CHANGED);
+    }
+
+    //Getter
+    @Override
+    public String getLanguage(){
+        return preferencesModel.getLanguageUsed();
+    }
+
+    @Override
+    public int getCluster(){
+        return preferencesModel.getClusterSize();
+    }
+
+    @Override
+    public List<String> getLanguageAvaiable(){
+        return preferencesModel.getAllowedLanguages();
+    }
+
+    @Override
+    public int[] getClusterSizeAvaiable(){
+        return preferencesModel.getAllowedClusterSizes();
     }
 
 }

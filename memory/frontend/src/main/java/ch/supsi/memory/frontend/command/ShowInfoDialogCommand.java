@@ -1,8 +1,12 @@
 package ch.supsi.memory.frontend.command;
 
-import ch.supsi.memory.frontend.view.dialog.AboutDialog;
 import ch.supsi.memory.frontend.view.dialog.InfoDialog;
 import ch.supsi.memory.frontend.view.dialog.InfoDialogView;
+
+/*
+ * this command permits the user visualize the InfoDialog,but before
+ * we need to set it (similar to the changeLanguageCommand)
+ */
 
 public class ShowInfoDialogCommand implements Command {
     final private InfoDialogView receiver;

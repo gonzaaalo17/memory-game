@@ -17,7 +17,18 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-// this class seems to be the displayed out messagge class
+/**
+ * View responsible for displaying feedback messages to the user at the bottom of the window.
+ * It consists of a scrollable Text element inside a ScrollPane.
+ *
+ * Unlike other views, it does not register specific handlers per event type.
+ * Instead, it overrides update() directly: on every GameEvent, it sets the
+ * Text content to the translated message associated with that event,
+ * retrieved via GameEvent.getMessage() which delegates to TranslationController.
+ *
+ * This view implements UncontrolledFxView because it requires no Command objects
+ * and only needs the GameModel reference for potential future use.
+ */
 
 public class UserFeedbackViewFxml extends AbstractDataView implements UncontrolledFxView {
 

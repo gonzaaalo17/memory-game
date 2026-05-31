@@ -2,6 +2,10 @@ package ch.supsi.memory.frontend.command;
 
 import ch.supsi.memory.frontend.controller.PlayerEventController;
 
+/*
+* this command flip the setted card (throught coords) on the board
+*/
+
 public class FlipCommand implements Command {
 
     final private PlayerEventController receiver;

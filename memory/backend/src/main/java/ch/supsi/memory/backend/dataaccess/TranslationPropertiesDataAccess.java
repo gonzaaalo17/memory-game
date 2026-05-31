@@ -2,14 +2,8 @@ package ch.supsi.memory.backend.dataaccess;
 
 import ch.supsi.memory.backend.business.TranslationDataAccessInterface;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 
 public class TranslationPropertiesDataAccess implements TranslationDataAccessInterface {
@@ -29,8 +23,6 @@ public class TranslationPropertiesDataAccess implements TranslationDataAccessInt
         return myself;
     }
 
-
-    //TODO
     //Change because the properties file is not visible when we build the app
     //From the i18n Folder retrive the name of the translations file and use it as list of Language Avaiable
     @Override

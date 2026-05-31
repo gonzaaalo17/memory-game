@@ -5,6 +5,7 @@ import ch.supsi.memory.backend.dataaccess.ClusterSizeException;
 import ch.supsi.memory.backend.dataaccess.InvalidLanguageException;
 
 import java.io.IOException;
+import java.util.List;
 
 public class PreferencesController {
 
@@ -38,6 +39,14 @@ public class PreferencesController {
 
     public void updateClusterSize(int size) throws IOException, ClusterSizeException {
         this.preferencesModel.updateClusterSize(size);
+    }
+
+    public int[] getAllowedClusterSizes(){
+        return this.preferencesModel.getAllowedClusterSizes();
+    }
+
+    public List<String> getAllowedLanguages(){
+        return this.preferencesModel.getSupportedLanguages();
     }
 
     //GetLanguage

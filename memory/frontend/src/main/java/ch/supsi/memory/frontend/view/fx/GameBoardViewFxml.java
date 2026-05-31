@@ -21,6 +21,22 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 
+/*
+ * View responsible for rendering and managing the top menu bar of the application.
+ * It is structured into three menus: File (new, open, save, saveAs, quit),
+ * Edit (preferences), and Help (about, help).
+ *
+ * It reacts to game events to enable or disable save-related menu items:
+ * - On NEW_GAME: only saveAs is enabled (no file path exists yet).
+ * - On GAME_SAVED: save is enabled (a file path now exists).
+ * - On LOAD_GAME: both save and saveAs are enabled.
+ * - On QUIT_GAME: both are disabled and the JavaFX platform exits.
+ *
+ * All user interactions are delegated to Command objects received at initialization.
+ * Labels are set via TranslationController to support multiple languages.
+ */
+
+
 public class GameBoardViewFxml extends AbstractDataView implements ControlledFxView {
 
     private static GameBoardViewFxml myself;
@@ -71,11 +87,12 @@ public class GameBoardViewFxml extends AbstractDataView implements ControlledFxV
 
         this.setGridDisabled(true);
 
-        // TODO: aggiungi alla map di eventi i loro runnable CAPISCI PER OGNI EVENTO COSA CAMBIA PER LA GAMEBOARD
+        eventHandlers.put(GameEvent.START,      this::onStart);
         eventHandlers.put(GameEvent.NEW_GAME,     () -> { setGridDisabled(false); refreshBoard(); });
         eventHandlers.put(GameEvent.LOAD_GAME,    () -> { setGridDisabled(false); refreshBoard(); });
         eventHandlers.put(GameEvent.QUIT_GAME,    () -> setGridDisabled(true));
-        eventHandlers.put(GameEvent.CARD_FLIPPED, () -> refreshBoard());
+        eventHandlers.put(GameEvent.GAME_FINISHED, () -> setGridDisabled(true));
+        eventHandlers.put(GameEvent.CARD_FLIPPED, this::refreshBoard);
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -101,6 +118,12 @@ public class GameBoardViewFxml extends AbstractDataView implements ControlledFxV
         }
     }
 
+    @Override
+    public void onStart() {
+        setGridDisabled(true);
+        //refreshBoard();
+    }
+
     private void setGridDisabled(boolean disabled) {
         for (Button[] row : gridCells) {
             for (Button btn : row) {
@@ -123,6 +146,7 @@ public class GameBoardViewFxml extends AbstractDataView implements ControlledFxV
     public Node getNode() {
         return this.containerPane;
     }
+
 
     /*
     @Override

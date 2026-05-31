@@ -25,6 +25,24 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * View responsible for rendering the preferences dialog window.
+ * It is displayed as a modal stage (APPLICATION_MODAL) and contains:
+ * - A ComboBox for selecting the application language.
+ * - A ComboBox for selecting the cluster size (number of cards per group).
+ * - Save and Cancel buttons.
+ *
+ * Changes are not applied immediately: each ComboBox selection adds a pending
+ * Command (ChangeLanguageCommand or ChangeClusterCommand) to a list.
+ * On Save, all pending commands are executed at once and the stage closes.
+ * On Cancel, pending commands are discarded and the stage closes.
+ *
+ * Note: preference changes take effect only after restarting the application,
+ * as they are loaded once at startup from the preferences file.
+ *
+ * ComboBoxes are populated and labels are translated on the START event via onStart().
+ */
+
 public class PreferencesViewFxml extends AbstractDataView implements ControlledFxView {
 
     private static PreferencesViewFxml myself;
@@ -74,29 +92,22 @@ public class PreferencesViewFxml extends AbstractDataView implements ControlledF
     public void initialize(HashMap<String, Command> commands, AbstractModel model) {
         this.preferencesModel = (PreferencesModel) model;
         this.createBehaviour(commands);
-        this.populateComboBoxes();
-
-        //Part of translations
-        languageLabel.setText(super.translationEventController.getTranslation("label.languages"));
-        clusterSizeLabel.setText(super.translationEventController.getTranslation("label.clusters"));
-        coldReloadLabel.setText(super.translationEventController.getTranslation("label.coldReload"));
-
-        saveButton.setText(super.translationEventController.getTranslation("label.save"));
-        cancelButton.setText(super.translationEventController.getTranslation("label.cancel"));
-
         this.stage = new Stage();
-        this.stage.setTitle(super.translationEventController.getTranslation("label.preferences"));
         this.stage.setScene(new Scene(preferences));
         this.stage.initModality(Modality.APPLICATION_MODAL);
+
+        eventHandlers.put(GameEvent.START, this::onStart);
     }
 
     private void populateComboBoxes() {
-        languageComboBox.getItems().addAll("en-US", "it-CH");
-        clusterSizeComboBox.getItems().addAll(2, 3, 4, 6, 8);
+        languageComboBox.getItems().addAll(preferencesModel.getAllowedLanguages());
 
-        // TODO: we have to read all the availables options from the prefernces if it's possible
-        // languageComboBox.setValue(gameModel.getCurrentLanguage());
-        // clusterSizeComboBox.setValue(gameModel.getCurrentClusterSize());
+        for (int size : preferencesModel.getAllowedClusterSizes()) {
+            clusterSizeComboBox.getItems().add(size);
+        }
+
+        languageComboBox.setValue(preferencesModel.getLanguageUsed());
+        clusterSizeComboBox.setValue(preferencesModel.getClusterSize());
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
@@ -130,8 +141,20 @@ public class PreferencesViewFxml extends AbstractDataView implements ControlledF
 
         this.cancelButton.setOnAction(e -> {
             pendingCommands.clear();
+            populateComboBoxes();
             this.stage.close();
         });
+    }
+
+    @Override
+    public void onStart() {
+        languageLabel.setText(translationEventController.getTranslation("label.languages"));
+        clusterSizeLabel.setText(translationEventController.getTranslation("label.clusters"));
+        coldReloadLabel.setText(translationEventController.getTranslation("label.coldReload"));
+        saveButton.setText(translationEventController.getTranslation("label.save"));
+        cancelButton.setText(translationEventController.getTranslation("label.cancel"));
+        this.stage.setTitle(translationEventController.getTranslation("label.preferences"));
+        this.populateComboBoxes();
     }
 
     public void show() {

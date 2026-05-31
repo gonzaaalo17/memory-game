@@ -137,7 +137,7 @@ public class ManualGameIntegrationTest {
             // =========================
             System.out.println("\n[FINAL CLOSE CHECK]");
 
-            if (controller.canCloseApplication()) {
+            if (controller.hasSavedChanges()) {
                 System.out.println("[OK] Application can close safely");
             } else {
                 throw new RuntimeException(
@@ -185,9 +185,9 @@ public class ManualGameIntegrationTest {
 
             System.out.println("\n--- VISIBLE BOARD ---");
 
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 8; i++) {
 
-                for (int j = 0; j < 8; j++) {
+                for (int j = 0; j < 6; j++) {
 
                     Card c = board.getCardFromGrid(new int[]{i, j});
 
@@ -212,9 +212,9 @@ public class ManualGameIntegrationTest {
 
         System.out.println("\n--- DEBUG BOARD ---");
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
 
-            for (int j = 0; j < 8; j++) {
+            for (int j = 0; j < 6; j++) {
 
                 Card c = board.getCardFromGrid(new int[]{i, j});
 
@@ -232,15 +232,15 @@ public class ManualGameIntegrationTest {
     // =========================
     private static int[][] findMatch(Board board) {
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 8; i++) {
 
-            for (int j = 0; j < 8; j++) {
+            for (int j = 0; j < 6; j++) {
 
                 Card c1 = board.getCardFromGrid(new int[]{i, j});
 
-                for (int x = 0; x < 6; x++) {
+                for (int x = 0; x < 8; x++) {
 
-                    for (int y = 0; y < 8; y++) {
+                    for (int y = 0; y < 6; y++) {
 
                         if (i == x && j == y) {
                             continue;

@@ -12,6 +12,8 @@ import java.util.List;
 public class PreferencesModel implements PreferencesBusinessInterface {
     private static PreferencesModel myself;
     private final PreferencesDataAccessInterface preferencesDataAccess;
+
+    //We use it only to retrive the language that are supported
     private final TranslationDataAccessInterface translationPropertiesDataAccess;
     private final int[] allowed_clusters = {2, 3, 4, 6, 8}; // to be accessible from controller
 

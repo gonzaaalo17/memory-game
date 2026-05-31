@@ -1,6 +1,7 @@
 package ch.supsi.memory.backend.application;
 
 import ch.supsi.memory.backend.business.Board;
+import ch.supsi.memory.backend.business.Card;
 
 public class SavedGame {
     /**
@@ -22,4 +23,15 @@ public class SavedGame {
 
     public Board getBoard() { return board; }
     public int getClusterSize() { return clusterSize; }
+
+    public void normalizeBoard() {
+        for (int i = 0; i < 8; i++){
+            for (int j = 0; j < 6; j++){
+                Card card = board.getCardFromGrid(new int[]{i, j});
+                if (card.getFlipped()){
+                    card.setHidden();
+                }
+            }
+        }
+    }
 }

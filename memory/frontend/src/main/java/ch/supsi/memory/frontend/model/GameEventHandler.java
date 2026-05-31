@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 public interface GameEventHandler extends EventHandler {
 
-    void startApplication();
+    boolean startApplication();
 
     //void startApplicationWithLoadedGame(Path path);
 
@@ -12,10 +12,15 @@ public interface GameEventHandler extends EventHandler {
 
     boolean save();
 
+    boolean saveAs();
+
     boolean load();
 
     boolean quit();
-    // add all the relevant missing behaviours
-    // ...
+
+    void setCurrentPath(String path);
+
+    boolean isPresentPath();
+
 
 }

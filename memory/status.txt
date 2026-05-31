@@ -365,3 +365,22 @@ For prefs corrupted:
 
 ----------
 TODO: !IMPORTANT Add all labels necessary in translate resourceBoundle
+
+
+
+28/05/2026:
+Changes and corrections made:
+1. Eliminated check for unsaved changes in startAppWithLoadedFIle as frontend does the check already.
+2. Change FileManager structure -> In controller fileManger is called through an interface and has also business layer (FileMangerModel).
+3. Fixed resolve turn. How?
+    - Introduced a pendingResolution variable (t/f)
+    - On last card of the turn variable is set to true instead of resolve turn 
+    - Turn is resolved on next round before user flips next card.
+    - So now last card is visible until user clicks next card (tested and works)
+4. Implemented End game logic. How?
+    - Just added a method to check if all cards in board are matched.
+    - Forntend on every flip has to do:
+    1. gameCOntroller.flip()
+    2. gameController.isGameFinished() - checks it in real time - returns True/false
+    3. If True, frontend displays message that the game is finished
+

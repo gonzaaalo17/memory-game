@@ -29,6 +29,14 @@ public class Board {
         this.cluster = new Cluster(clusterSize, rows, columns);
     }
 
+    public int getRows() {
+        return rows;
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
     public void build() throws ClusterSizeException {
         List<Character> deck = cluster.generateDeck();
 
@@ -44,7 +52,17 @@ public class Board {
     }
 
     public Card getCardFromGrid(int[] coords) {
-        return this.grid[coords[0]][coords[1]];
+        if (verifyCoords(coords))
+            return this.grid[coords[0]][coords[1]];
+        return null;
+    }
+
+    private boolean verifyCoords(int[] coords){
+        if (coords[0] >= rows || coords[0] < 0)
+            return false;
+        else if (coords[1] >= columns || coords[1] < 0)
+            return false;
+        return true;
     }
 
     // For save / load

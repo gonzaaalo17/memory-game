@@ -5,13 +5,14 @@ import ch.supsi.memory.backend.dataaccess.ClusterSizeException;
 
 public interface GameBusinessInterface {
 
-    void initGame() throws ClusterSizeException;
+    //make a new Board
+    void initGame(int clusterSize) throws ClusterSizeException;
 
     boolean flip(int[] coords);
 
     Board saveBoardState();
 
-    void loadBoard(Board savedBoard);
+    void loadBoardAndCluster(Board savedBoard, int clusterSize);
     
     boolean hasUnsavedChanges();
 
@@ -19,4 +20,7 @@ public interface GameBusinessInterface {
 
     char getCardValue(int[] coords);
 
+    boolean isGameFinished();
+
+    int getClusterSize();
 }

@@ -48,4 +48,12 @@ public class Card {
             this.state = State.FLIPPED;
         }
     }
+
+    public boolean getFlipped(){
+        return this.state == State.FLIPPED;
+    }
+
+    public void setHidden(){
+        setState(State.HIDDEN);
+    }
 }

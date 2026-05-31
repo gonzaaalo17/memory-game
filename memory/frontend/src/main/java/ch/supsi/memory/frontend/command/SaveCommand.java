@@ -2,6 +2,8 @@ package ch.supsi.memory.frontend.command;
 
 import ch.supsi.memory.frontend.controller.GameEventController;
 
+
+
 public class SaveCommand implements Command {
 
     final private GameEventController receiver;

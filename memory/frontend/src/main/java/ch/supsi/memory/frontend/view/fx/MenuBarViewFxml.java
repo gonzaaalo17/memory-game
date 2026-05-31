@@ -1,7 +1,10 @@
 package ch.supsi.memory.frontend.view.fx;
 
 import ch.supsi.memory.frontend.command.Command;
+import ch.supsi.memory.frontend.command.LoadCommand;
+import ch.supsi.memory.frontend.command.SaveAsCommand;
 import ch.supsi.memory.frontend.command.ShowInfoDialogCommand;
+import ch.supsi.memory.frontend.controller.GameController;
 import ch.supsi.memory.frontend.controller.GameEvent;
 import ch.supsi.memory.frontend.controller.GameEventController;
 import ch.supsi.memory.frontend.model.AbstractModel;
@@ -9,14 +12,16 @@ import ch.supsi.memory.frontend.model.GameModel;
 import ch.supsi.memory.frontend.view.AbstractDataView;
 import ch.supsi.memory.frontend.view.ControlledFxView;
 import ch.supsi.memory.frontend.view.dialog.AboutDialog;
+import ch.supsi.memory.frontend.view.dialog.AlertDialog;
 import ch.supsi.memory.frontend.view.dialog.HelpDialog;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
+import javafx.scene.control.*;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
@@ -55,7 +60,9 @@ public class MenuBarViewFxml extends AbstractDataView implements ControlledFxVie
     @FXML
     private MenuItem helpMenuItem;
 
-    private MenuBarViewFxml() {}
+    private MenuBarViewFxml() {
+        gameEventController = GameController.getInstance();
+    }
 
     public static MenuBarViewFxml getInstance() {
         if (myself == null) {
@@ -82,45 +89,73 @@ public class MenuBarViewFxml extends AbstractDataView implements ControlledFxVie
         this.createBehaviour(commands);
         this.gameModel = (GameModel) model;
 
-        //Part of translation
-        fileMenu.setText(super.translationEventController.getTranslation("label.file"));
-        editMenu.setText(super.translationEventController.getTranslation("label.edit"));
-        helpMenu.setText(super.translationEventController.getTranslation("label.helpTitle"));
-
-        newMenuItem.setText(super.translationEventController.getTranslation("label.new"));
-        openMenuItem.setText(super.translationEventController.getTranslation("label.open"));
-        saveMenuItem.setText(super.translationEventController.getTranslation("label.save"));
-        saveAsMenuItem.setText(super.translationEventController.getTranslation("label.saveAs"));
-        quitMenuItem.setText(super.translationEventController.getTranslation("label.quit"));
-        preferencesMenuItem.setText(super.translationEventController.getTranslation("label.preferences"));
-        aboutMenuItem.setText(super.translationEventController.getTranslation("label.aboutTitle"));
-        helpMenuItem.setText(super.translationEventController.getTranslation("label.helpTitle"));
-
         // adding all the runnable for the update
+        eventHandlers.put(GameEvent.START,      this::onStart);
         eventHandlers.put(GameEvent.NEW_GAME,   this::onNewGame);
         eventHandlers.put(GameEvent.LOAD_GAME,  this::onLoad);
         eventHandlers.put(GameEvent.GAME_SAVED, this::onGameSaved);
         eventHandlers.put(GameEvent.QUIT_GAME,  this::onQuit);
+        eventHandlers.put(GameEvent.GAME_FINISHED, () -> {
+            saveMenuItem.setDisable(true);
+            saveAsMenuItem.setDisable(true);
+        });
+
     }
 
     private void createBehaviour(HashMap<String, Command> commands) {
         // TODO: collega tutti gli altri bottoni
         // new
-        this.newMenuItem.setOnAction(event -> commands.get("newGame").execute());
+        this.newMenuItem.setOnAction(event -> {
+            if (!gameEventController.hasSavedChanges()) {
+                ShowInfoDialogCommand alertDialog = (ShowInfoDialogCommand) commands.get("dialog");
+                alertDialog.setDialog(new AlertDialog());
+                alertDialog.execute();
+            }
 
+            commands.get("newGame").execute();
+        });
+
+        this.openMenuItem.setOnAction(event -> {
+            if (!gameEventController.hasSavedChanges()) {
+                ShowInfoDialogCommand alertDialog = (ShowInfoDialogCommand) commands.get("dialog");
+                alertDialog.setDialog(new AlertDialog());
+                alertDialog.execute();
+            }
+
+            FileChooser fc = new FileChooser();
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+            File file = fc.showOpenDialog(null);
+
+            if (file != null){
+                LoadCommand loadCommand = (LoadCommand) commands.get("loadGame");
+                loadCommand.setPath(file.toPath());
+                loadCommand.execute();
+            }
+        });
+
+        this.quitMenuItem.setOnAction(event -> {
+            if (!gameEventController.hasSavedChanges()) {
+                ShowInfoDialogCommand alertDialog = (ShowInfoDialogCommand) commands.get("dialog");
+                alertDialog.setDialog(new AlertDialog());
+                alertDialog.execute();
+            }
+
+            commands.get("quitGame").execute();});
         // save
         this.saveMenuItem.setOnAction(event -> commands.get("saveGame").execute());
 
-        // load
-        this.openMenuItem.setOnAction(event -> commands.get("loadGame").execute());
+        this.saveAsMenuItem.setOnAction(event -> {
+            FileChooser fc = new FileChooser();
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON", "*.json"));
+            File file = fc.showSaveDialog(null);
 
-        //quit
-        this.quitMenuItem.setOnAction(event->commands.get("quitGame").execute());
+            if (file != null){
+                SaveAsCommand saveAsCommand = (SaveAsCommand) commands.get("saveAsGame");
+                saveAsCommand.setPath(file.toPath());
+                saveAsCommand.execute();
+            }
+        });
 
-        // TODO:link SaveAS with his COMMAND
-
-        // TODO: looking out to set preferencesButton to show the preferncesView,but in an abstraction way
-        // this could be a first implementation,ask to the professor
         this.preferencesMenuItem.setOnAction(event -> PreferencesViewFxml.getInstance().show());
 
         this.aboutMenuItem.setOnAction(event -> {
@@ -137,6 +172,23 @@ public class MenuBarViewFxml extends AbstractDataView implements ControlledFxVie
 
         // add event handlers for all necessary menu items
         // ...
+    }
+
+    @Override
+    public void onStart() {
+        fileMenu.setText(super.translationEventController.getTranslation("label.file"));
+        editMenu.setText(super.translationEventController.getTranslation("label.edit"));
+        helpMenu.setText(super.translationEventController.getTranslation("label.helpTitle"));
+        newMenuItem.setText(super.translationEventController.getTranslation("label.new"));
+        openMenuItem.setText(super.translationEventController.getTranslation("label.open"));
+        saveMenuItem.setText(super.translationEventController.getTranslation("label.save"));
+        saveAsMenuItem.setText(super.translationEventController.getTranslation("label.saveAs"));
+        quitMenuItem.setText(super.translationEventController.getTranslation("label.quit"));
+        preferencesMenuItem.setText(super.translationEventController.getTranslation("label.preferences"));
+        aboutMenuItem.setText(super.translationEventController.getTranslation("label.aboutTitle"));
+        helpMenuItem.setText(super.translationEventController.getTranslation("label.helpTitle"));
+        saveMenuItem.setDisable(true);
+        saveAsMenuItem.setDisable(true);
     }
 
     private void onNewGame() {
@@ -163,19 +215,12 @@ public class MenuBarViewFxml extends AbstractDataView implements ControlledFxVie
         // No active game, neither save option makes sense
         saveMenuItem.setDisable(true);
         saveAsMenuItem.setDisable(true);
+        Platform.exit();
     }
 
     @Override
     public Node getNode() {
         return this.menuBar;
     }
-
-    /*
-    @Override
-    public void update(GameEvent event) {
-        // get your data from the model, if needed
-        // then update this view here
-        System.out.println(this.getClass().getSimpleName() + " updated on..." + System.currentTimeMillis());
-    }*/
 
 }

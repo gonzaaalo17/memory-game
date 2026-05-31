@@ -49,6 +49,9 @@ memory:
 
   image: gitlab-edu.supsi.ch:5050/dti-isin/labingsw/common:maven3java21
 
+  before_script:
+    - 'cd memory'
+
   script:
     - 'cd backend'
     - 'JAVA_HOME=/root/.local/share/java mvn $MAVEN_CLI_OPTS clean'
@@ -60,11 +63,14 @@ memory:
     - 'JAVA_HOME=/root/.local/share/java mvn $MAVEN_CLI_OPTS -DskipTests package -Pcli'
     - 'cd ..'
 
+  after_script:
+    - 'cd ..'
+
   rules:
     - if: $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH =~ /release\/.*/ ||  $CI_COMMIT_TAG =~ /^v\d+\.\d+$/
 
   artifacts:
     paths:
-      - backend/target/backend-1.0.jar
-      - frontend/target/memory-gui-jar-with-dependencies.jar
-      - frontend/target/memory-cli-jar-with-dependencies.jar
+      - memory/backend/target/backend-1.0.jar
+      - memory/frontend/target/memory-gui-jar-with-dependencies.jar
+      - memory/frontend/target/memory-cli-jar-with-dependencies.jar
