@@ -83,7 +83,7 @@ public class MenuCommandViewCli extends AbstractDataView implements ControlledCl
         switch (currentState){
             case START -> {
                 switch (input) {
-                    case "0": commands.get("startGame").execute(); return true;
+                    //case "0": commands.get("startGame").execute(); return true;
                     case "n":
                         //gameController.setCurrentPath("");
                         commands.get("newGame").execute();
