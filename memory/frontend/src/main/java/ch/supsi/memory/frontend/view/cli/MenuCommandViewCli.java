@@ -270,11 +270,12 @@ public class MenuCommandViewCli extends AbstractDataView implements ControlledCl
                     saveAsCommand.setPath(Path.of(path));
                     saveAsCommand.execute();
                     return true;
-                }
-                System.err.println(translationEventController.getTranslation("label.optionNotAvaiable"));
-                //Reprint board
+                }else {
+                    System.err.println(translationEventController.getTranslation("label.optionNotAvaiable"));
+                    //Reprint board
 
-                return true;
+                    return true;
+                }
             }
             case PREFERENCES -> {
                 //input = input.toUpperCase();
