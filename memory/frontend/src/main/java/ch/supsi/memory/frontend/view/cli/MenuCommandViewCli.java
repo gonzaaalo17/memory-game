@@ -257,6 +257,7 @@ public class MenuCommandViewCli extends AbstractDataView implements ControlledCl
                     }
                 } else if (parts[0].equals("s")){
                     commands.get("save").execute();
+                    return true;
                 } else if (parts[0].equals("sa")){
                     ShowInfoDialogCommand commandLoad = (ShowInfoDialogCommand) commands.get("dialog");
                     commandLoad.setDialog(new PathDialog());
@@ -270,7 +271,7 @@ public class MenuCommandViewCli extends AbstractDataView implements ControlledCl
                     saveAsCommand.setPath(Path.of(path));
                     saveAsCommand.execute();
                     return true;
-                }else {
+                } else {
                     System.err.println(translationEventController.getTranslation("label.optionNotAvaiable"));
                     //Reprint board
 
