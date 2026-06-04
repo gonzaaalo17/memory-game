@@ -17,9 +17,12 @@ import javafx.stage.Stage;
 import java.util.HashMap;
 import java.util.List;
 
-public class MainFx extends Application {
+public class MainFx extends Application /*implements DataView*/ {
 
     public static final String APP_TITLE = "memory";
+//    public static final String APP_TITLESAVE = "*memory";
+//
+//    public Stage primaryStage;
 
     private final AbstractModel gameModel;
     private final AbstractModel preferencesModel;
@@ -106,7 +109,7 @@ public class MainFx extends Application {
         this.preferencesView.initialize(commands,preferencesModel);
 
         // Adding to the eventBus all the views that need to be updated every game event occurs
-        List<DataView> views = List.of(this.menuBarView, this.gameBoardView, this.userFeedbackView,this.toolBarView,this.preferencesView);
+        List<DataView> views = List.of(this.menuBarView, this.gameBoardView, this.userFeedbackView,this.toolBarView,this.preferencesView/*, this*/);
         for(DataView view : views)
             eventViews.subscribe(view);
 
@@ -143,10 +146,22 @@ public class MainFx extends Application {
         primaryStage.setScene(scene);
         primaryStage.toFront();
         primaryStage.show();
+
+        //this.primaryStage = primaryStage;
+
     }
 
     public static void main(String[] args) {
         launch(args);
     }
 
+//    @Override
+//    public void update(GameEvent event) {
+//        switch (event) {
+//            case GameEvent.CARD_FLIPPED: primaryStage.setTitle(APP_TITLESAVE);
+//                break;
+//            case GameEvent.GAME_SAVED: primaryStage.setTitle(APP_TITLE);
+//                break;
+//        }
+//    }
 }
