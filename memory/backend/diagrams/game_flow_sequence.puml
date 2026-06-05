@@ -1,0 +1,51 @@
+@startuml
+actor Frontend
+participant GameController
+participant PreferencesController
+participant PreferencesModel
+participant PreferencesPropertiesDataAccess
+participant GameModel
+participant SavedGame
+participant FileManagerModel
+participant FileManager
+participant Serializer
+
+Frontend -> GameController: startApplication()
+GameController -> PreferencesController: loadPreferences()
+PreferencesController -> PreferencesModel: loadPreferences()
+PreferencesModel -> PreferencesPropertiesDataAccess: preferencesExist()
+alt preferences missing
+  PreferencesPropertiesDataAccess -> PreferencesPropertiesDataAccess: createDefaultTree()
+end
+PreferencesModel -> PreferencesPropertiesDataAccess: readUserPreferencesLanguage()
+PreferencesModel -> PreferencesPropertiesDataAccess: readUserPreferencesClusterSize()
+PreferencesModel -> PreferencesPropertiesDataAccess: validateLanguage()/validateCluster()
+PreferencesController --> PreferencesModel: return loaded prefs
+GameController <-- PreferencesController: return prefs
+GameController --> Frontend: application started
+
+== Save game ==
+Frontend -> GameController: saveGame(path)
+GameController -> GameModel: saveBoardState()
+GameModel --> GameController: Board
+GameController -> SavedGame: new SavedGame(board, clusterSize)
+SavedGame -> SavedGame: normalizeBoard()
+GameController -> FileManagerModel: saveGame(path, savedGame)
+FileManagerModel -> FileManager: saveGame(path, savedGame)
+FileManager -> Serializer: serialize(savedGame)
+Serializer --> FileManager: json
+FileManager --> FileManagerModel: success
+FileManagerModel --> GameController: success
+GameController --> Frontend: save complete
+
+== Load saved game ==
+Frontend -> GameController: startApplicationWithLoadedGame(path)
+GameController -> FileManagerModel: loadGame(path)
+FileManagerModel -> FileManager: loadGame(path)
+FileManager -> Serializer: deserialize(json)
+Serializer --> FileManager: SavedGame
+FileManager --> FileManagerModel: SavedGame
+FileManagerModel --> GameController: SavedGame
+GameController -> GameModel: loadBoardAndCluster(board, clusterSize)
+GameController --> Frontend: game loaded
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+start
+:Frontend requests startApplication();
+:GameController.startApplication();
+:GameController.loadPreferences();
+if (preferences file exists?) then (yes)
+  :PreferencesPropertiesDataAccess.readUserPreferences();
+else (no)
+  :PreferencesPropertiesDataAccess.createDefaultTree();
+  :PreferencesPropertiesDataAccess.readUserPreferences();
+endif
+:PreferencesModel.validateLanguage();
+:PreferencesModel.validateCluster();
+if (preferences valid?) then (yes)
+  :Preferences loaded;
+else (no)
+  stop
+endif
+:GameController.initGame(clusterSize);
+
+partition "Game Loop" {
+  :Frontend sends flip(coords);
+  :GameController.flip(coords);
+  :GameModel.flip(coords);
+  if (pending resolution?) then (yes)
+    :GameModel.resolveTurn();
+  endif
+  if (card flipped?) then (yes)
+    :Board updated;
+  endif
+  if (game finished?) then (yes)
+    :GameController.isGameFinished();
+  endif
+}
+if (user chooses save?) then (yes)
+  :GameController.saveGame(path);
+  :GameModel.saveBoardState();
+  :SavedGame.normalizeBoard();
+  :FileManager.saveGame(path, savedGame);
+endif
+stop
+@enduml

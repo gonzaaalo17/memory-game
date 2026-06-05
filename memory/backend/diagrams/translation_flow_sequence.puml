@@ -1,0 +1,16 @@
+@startuml
+actor Frontend
+participant TranslationController
+participant TranslationModel
+participant PreferencesModel
+participant TranslationPropertiesDataAccess
+
+Frontend -> TranslationController: getTranslationOf(key)
+TranslationController -> TranslationModel: getTranslationOf(key)
+TranslationModel -> PreferencesModel: getLanguage()
+PreferencesModel --> TranslationModel: lang
+TranslationModel -> TranslationPropertiesDataAccess: getTranslationOf(key, lang)
+TranslationPropertiesDataAccess --> TranslationModel: translation
+TranslationModel --> TranslationController: translation
+TranslationController --> Frontend: translation
+@enduml

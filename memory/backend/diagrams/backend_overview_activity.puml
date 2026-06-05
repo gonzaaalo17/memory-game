@@ -1,0 +1,56 @@
+@startuml
+start
+:Frontend launches app;
+:GameController.startApplication();
+:PreferencesController.loadPreferences();
+if (preferences file exists?) then (yes)
+  :PreferencesPropertiesDataAccess.readUserPreferencesLanguage();
+  :PreferencesPropertiesDataAccess.readUserPreferencesClusterSize();
+else (no)
+  :PreferencesPropertiesDataAccess.createDefaultTree();
+  :PreferencesPropertiesDataAccess.readUserPreferencesLanguage();
+  :PreferencesPropertiesDataAccess.readUserPreferencesClusterSize();
+endif
+:PreferencesModel.validate language and cluster;
+:Preferences loaded into controller;
+
+partition "Game Play" {
+  :Frontend requests initGame();
+  :GameController.initGame();
+  :GameModel.build board;
+  while (user flips cards)
+    :GameController.flip(coords);
+    :GameModel.flip(coords);
+    if (pending turn) then (yes)
+      :GameModel.resolve turn;
+    endif
+    :Board state updated;
+    if (game finished?) then (yes)
+      :GameController.isGameFinished();
+    endif
+  endwhile
+}
+
+if (user saves game?) then (yes)
+  :GameController.saveGame(path);
+  :GameModel.saveBoardState();
+  :SavedGame.normalizeBoard();
+  :FileManager.saveGame(path, savedGame);
+  :Serializer.serialize(savedGame);
+endif
+
+if (user loads game?) then (yes)
+  :GameController.startApplicationWithLoadedGame(path);
+  :FileManager.loadGame(path);
+  :Serializer.deserialize(json);
+  :GameModel.loadBoardAndCluster(board, clusterSize);
+endif
+
+if (frontend needs translation?) then (yes)
+  :TranslationController.getTranslationOf(key);
+  :TranslationModel.getLanguage();
+  :TranslationPropertiesDataAccess.getTranslationOf(key, lang);
+endif
+
+stop
+@enduml

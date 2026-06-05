@@ -1,0 +1,56 @@
+@startuml
+package application {
+  class TranslationController {
+    - static TranslationController myself
+    - TranslationBusinessInterface translationBusiness
+    + static TranslationController getInstance()
+    + String getTranslationOf(String key)
+  }
+  interface TranslationBusinessInterface {
+    + String getTranslationOf(String key)
+  }
+  interface PreferencesBusinessInterface {
+    + String getLanguage()
+    + int getClusterSize()
+    + int[] getAllowedClusterSizes()
+    + List<String> getSupportedLanguages()
+  }
+}
+package business {
+  class TranslationModel {
+    - static TranslationModel myself
+    - PreferencesBusinessInterface preferencesModel
+    - TranslationDataAccessInterface translationDataAccess
+    + static TranslationModel getInstance()
+    + String getTranslationOf(String key)
+  }
+  class PreferencesModel {
+    + String getLanguage()
+  }
+}
+package dataaccess {
+  interface TranslationDataAccessInterface {
+    + List<String> getSupportedLanguages()
+    + String getTranslationOf(String key, String lang)
+  }
+  class TranslationPropertiesDataAccess {
+    - static TranslationPropertiesDataAccess myself
+    - List<String> languageAvaiable
+    + static TranslationPropertiesDataAccess getInstance()
+    + List<String> getSupportedLanguages()
+    + String getTranslationOf(String key, String lang)
+  }
+}
+
+TranslationModel ..|> TranslationBusinessInterface
+TranslationPropertiesDataAccess ..|> TranslationDataAccessInterface
+TranslationController --> TranslationBusinessInterface
+TranslationModel --> PreferencesBusinessInterface
+TranslationModel --> TranslationDataAccessInterface
+TranslationModel --> TranslationPropertiesDataAccess
+PreferencesModel --> TranslationPropertiesDataAccess
+
+note right of TranslationController
+  Exposes translation lookup to frontend.
+end note
+@enduml

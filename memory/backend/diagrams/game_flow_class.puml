@@ -1,0 +1,169 @@
+@startuml
+' Game flow class diagram
+package application {
+  class GameController {
+    - static GameController myself
+    - GameBusinessInterface gameModel
+    - FileManagerBusinessInterface fileManager
+    - PreferencesController preferencesController
+    + static GameController getInstance()
+    + void saveGame(Path path) throws IOException
+    + void startApplicationWithLoadedGame(Path path) throws ClusterSizeException, ClassNotFoundException, IOException
+    + void startApplication()
+    + boolean hasSavedChanges()
+    + boolean isGameFinished()
+    + boolean flip(int[] coords)
+    + char getCardValue(int[] coords)
+    + Board debugGetBoard()
+    + static void resetInstance()
+  }
+  interface GameBusinessInterface {
+    + void initGame(int clusterSize) throws ClusterSizeException
+    + boolean flip(int[] coords)
+    + Board saveBoardState()
+    + void loadBoardAndCluster(Board savedBoard, int clusterSize)
+    + boolean hasUnsavedChanges()
+    + void markSaved()
+    + char getCardValue(int[] coords)
+    + boolean isGameFinished()
+    + int getClusterSize()
+  }
+  interface FileManagerBusinessInterface {
+    + void saveGame(Path path, SavedGame savedGame) throws IOException
+    + SavedGame loadGame(Path path) throws IOException, ClassNotFoundException
+  }
+  class PreferencesController {
+    - static PreferencesController myself
+    - PreferencesBusinessInterface preferencesModel
+    + static PreferencesController getInstance()
+    + PreferencesBusinessInterface loadPreferences() throws ClusterSizeException, InvalidLanguageException, IOException
+    + void updateLanguage(String newLanguage) throws InvalidLanguageException, IOException
+    + void updateClusterSize(int size) throws IOException, ClusterSizeException
+    + int[] getAllowedClusterSizes()
+    + List<String> getAllowedLanguages()
+    + String getCurrentLanguage()
+    + int getClusterSize()
+    + static void resetInstance()
+  }
+  class InvalidPreferencesException
+  class SavedGame {
+    - Board board
+    - int clusterSize
+    + SavedGame(Board board, int clusterSize)
+    + Board getBoard()
+    + int getClusterSize()
+    + void normalizeBoard()
+  }
+}
+package business {
+  class GameModel {
+    - static GameModel myself
+    - Board board
+    - List<Card> selectedCards
+    - int clusterSize
+    - boolean hasUnsavedChanges
+    - boolean pendingTurnResolution
+    + static GameModel getInstance()
+    + void initGame(int clusterSize) throws ClusterSizeException
+    + boolean flip(int[] coords)
+    + Board saveBoardState()
+    + void loadBoardAndCluster(Board savedBoard, int clusterSize)
+    + boolean hasUnsavedChanges()
+    + void markSaved()
+    + boolean isGameFinished()
+    + char getCardValue(int[] coords)
+    + int getClusterSize()
+  }
+  class FileManagerModel {
+    - static FileManagerModel myself
+    - FileManager fileManager
+    + static FileManagerModel getInstance()
+    + void saveGame(Path path, SavedGame savedGame) throws IOException
+    + SavedGame loadGame(Path path) throws IOException, ClassNotFoundException
+  }
+  class PreferencesModel
+  class Board {
+    - int rows
+    - int columns
+    - Cluster cluster
+    - Card[][] grid
+    + Board(int rows, int columns, int clusterSize)
+    + int getRows()
+    + int getColumns()
+    + void build() throws ClusterSizeException
+    + Card getCardFromGrid(int[] coords)
+    + Card[][] getGrid()
+  }
+  class Card {
+    - Character value
+    - State state
+    + Card(Character value)
+    + State getState()
+    + void setState(State newState)
+    + Character showValue()
+    + Character getValue()
+    + void flip()
+    + boolean getFlipped()
+    + void setHidden()
+  }
+  class Cluster {
+    - int clusterSize
+    - int boardSize
+    + Cluster(int clusterSize, int rows, int columns)
+    + List<Character> generateDeck() throws ClusterSizeException
+  }
+}
+package dataaccess {
+  class FileManager {
+    - static FileManager myself
+    - Path defaultPath
+    - SerializerInterface serializer
+    - String currentUserHome
+    + static FileManager getInstance()
+    + void saveGame(Path path, SavedGame savedGame) throws IOException
+    + SavedGame loadGame(Path path) throws IOException, ClassNotFoundException
+  }
+  interface SerializerInterface {
+    + String serialize(SavedGame savedGame)
+    + SavedGame deserialize(String json)
+  }
+  class Serializer {
+    + String serialize(SavedGame savedGame)
+    + SavedGame deserialize(String json)
+  }
+  class PreferencesPropertiesDataAccess
+  class TranslationPropertiesDataAccess
+}
+
+GameModel ..|> GameBusinessInterface
+FileManagerModel ..|> FileManagerBusinessInterface
+PreferencesModel ..|> ch.supsi.memory.backend.business.PreferencesBusinessInterface
+PreferencesPropertiesDataAccess ..|> ch.supsi.memory.backend.business.PreferencesDataAccessInterface
+TranslationPropertiesDataAccess ..|> ch.supsi.memory.backend.business.TranslationDataAccessInterface
+Serializer ..|> SerializerInterface
+
+GameController --> GameBusinessInterface
+GameController --> FileManagerBusinessInterface
+GameController --> PreferencesController
+GameController --> SavedGame
+GameController --> Board
+GameController --> FileManagerModel
+
+GameModel --> Board
+GameModel --> Card
+Board --> Cluster
+Board --> Card
+SavedGame --> Board
+SavedGame --> Card
+FileManagerModel --> FileManager
+FileManager --> Serializer
+PreferencesController --> PreferencesModel
+PreferencesModel --> PreferencesPropertiesDataAccess
+PreferencesModel --> TranslationPropertiesDataAccess
+
+note right of GameController
+  Handles game startup, save/load,
+  and delegates to the game model
+  and file manager.
+end note
+@enduml

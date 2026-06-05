@@ -1,0 +1,159 @@
+@startuml
+skinparam classAttributeIconSize 0
+package "Backend Overview" {
+  interface GameBusinessInterface {
+    + initGame(clusterSize)
+    + flip(coords)
+    + saveBoardState()
+    + loadBoardAndCluster(board, clusterSize)
+    + hasUnsavedChanges()
+    + isGameFinished()
+  }
+
+  interface FileManagerBusinessInterface {
+    + saveGame(path, savedGame)
+    + loadGame(path)
+  }
+
+  interface PreferencesBusinessInterface {
+    + loadPreferences()
+    + updateLanguage(lang)
+    + updateClusterSize(size)
+    + getLanguage()
+    + getClusterSize()
+  }
+
+  interface TranslationBusinessInterface {
+    + getTranslationOf(key)
+  }
+
+  class GameController {
+    - gameModel: GameBusinessInterface
+    - fileManager: FileManagerBusinessInterface
+    - preferencesController: PreferencesController
+    + saveGame(path)
+    + startApplicationWithLoadedGame(path)
+    + startApplication()
+    + flip(coords)
+  }
+
+  class PreferencesController {
+    - preferencesModel: PreferencesBusinessInterface
+    + loadPreferences()
+    + updateLanguage(lang)
+    + updateClusterSize(size)
+    + getCurrentLanguage()
+    + getClusterSize()
+  }
+
+  class TranslationController {
+    - translationBusiness: TranslationBusinessInterface
+    + getTranslationOf(key)
+  }
+
+  class GameModel {
+    - board: Board
+    - clusterSize: int
+    + initGame(clusterSize)
+    + flip(coords)
+    + saveBoardState()
+    + loadBoardAndCluster(board, clusterSize)
+    + isGameFinished()
+  }
+
+  class FileManagerModel {
+    - fileManager: FileManager
+    + saveGame(path, savedGame)
+    + loadGame(path)
+  }
+
+  class PreferencesModel {
+    - languageUsed: String
+    - clusterSize: int
+    + loadPreferences()
+    + updateLanguage(lang)
+    + updateClusterSize(size)
+  }
+
+  class TranslationModel {
+    - preferencesModel: PreferencesBusinessInterface
+    - translationDataAccess: TranslationDataAccessInterface
+    + getTranslationOf(key)
+  }
+
+  class Board {
+    - grid: Card[][]
+    + build()
+    + getCardFromGrid(coords)
+  }
+
+  class Card {
+    - value: Character
+    - state: State
+    + flip()
+    + getValue()
+  }
+
+  class Cluster {
+    - clusterSize: int
+    + generateDeck()
+  }
+
+  class FileManager {
+    - serializer: SerializerInterface
+    + saveGame(path, savedGame)
+    + loadGame(path)
+  }
+
+  interface SerializerInterface {
+    + serialize(savedGame)
+    + deserialize(json)
+  }
+
+  class Serializer {
+    + serialize(savedGame)
+    + deserialize(json)
+  }
+
+  class PreferencesPropertiesDataAccess {
+    + preferencesExist()
+    + createDefaultTree()
+    + readUserPreferencesLanguage()
+    + readUserPreferencesClusterSize()
+    + updateUserPreferencesLanguage(lang)
+    + updateUserPreferencesClusterSize(size)
+  }
+
+  class TranslationPropertiesDataAccess {
+    + getSupportedLanguages()
+    + getTranslationOf(key, lang)
+  }
+}
+
+GameModel ..|> GameBusinessInterface
+FileManagerModel ..|> FileManagerBusinessInterface
+PreferencesModel ..|> PreferencesBusinessInterface
+TranslationModel ..|> TranslationBusinessInterface
+Serializer ..|> SerializerInterface
+
+GameController --> GameBusinessInterface
+GameController --> FileManagerBusinessInterface
+GameController --> PreferencesController
+GameController --> Board
+GameController --> SavedGame
+
+FileManagerModel --> FileManager
+FileManager --> SerializerInterface
+
+PreferencesController --> PreferencesModel
+PreferencesModel --> PreferencesPropertiesDataAccess
+PreferencesModel --> TranslationPropertiesDataAccess
+
+TranslationController --> TranslationModel
+TranslationModel --> PreferencesBusinessInterface
+TranslationModel --> TranslationPropertiesDataAccess
+
+Board --> Cluster
+Board --> Card
+SavedGame --> Board
+@enduml

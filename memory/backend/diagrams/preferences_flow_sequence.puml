@@ -1,0 +1,36 @@
+@startuml
+actor Frontend
+participant PreferencesController
+participant PreferencesModel
+participant PreferencesPropertiesDataAccess
+participant TranslationPropertiesDataAccess
+
+Frontend -> PreferencesController: loadPreferences()
+PreferencesController -> PreferencesModel: loadPreferences()
+PreferencesModel -> PreferencesPropertiesDataAccess: preferencesExist()
+alt preferences missing
+  PreferencesPropertiesDataAccess -> PreferencesPropertiesDataAccess: createDefaultTree()
+end
+PreferencesModel -> PreferencesPropertiesDataAccess: readUserPreferencesLanguage()
+PreferencesModel -> PreferencesPropertiesDataAccess: readUserPreferencesClusterSize()
+PreferencesModel -> TranslationPropertiesDataAccess: getSupportedLanguages()
+PreferencesModel -> PreferencesPropertiesDataAccess: validateLanguage()
+PreferencesModel -> PreferencesPropertiesDataAccess: validateCluster()
+PreferencesModel --> PreferencesController: preferences loaded
+PreferencesController --> Frontend: loaded preferences
+
+== Update language ==
+Frontend -> PreferencesController: updateLanguage(newLanguage)
+PreferencesController -> PreferencesModel: updateLanguage(newLanguage)
+PreferencesModel -> TranslationPropertiesDataAccess: getSupportedLanguages()
+PreferencesModel -> PreferencesPropertiesDataAccess: updateUserPreferencesLanguage(newLanguage)
+PreferencesModel --> PreferencesController: language updated
+PreferencesController --> Frontend: success
+
+== Update cluster size ==
+Frontend -> PreferencesController: updateClusterSize(size)
+PreferencesController -> PreferencesModel: updateClusterSize(size)
+PreferencesModel -> PreferencesPropertiesDataAccess: updateUserPreferencesClusterSize(size)
+PreferencesModel --> PreferencesController: cluster updated
+PreferencesController --> Frontend: success
+@enduml

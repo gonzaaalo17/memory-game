@@ -1,0 +1,72 @@
+@startuml
+actor Frontend
+participant GameController as GC
+participant PreferencesController as PC
+participant TranslationController as TC
+participant GameModel as GM
+participant FileManagerModel as FMm
+participant PreferencesModel as PM
+participant TranslationModel as TM
+participant FileManager as FM
+participant Serializer as S
+participant PreferencesDataAccess as PDA
+participant TranslationDataAccess as TDA
+
+Frontend -> PC : loadPreferences()
+PC -> PM : loadPreferences()
+PM -> PDA : preferencesExist()
+alt missing
+  PDA -> PDA : createDefaultTree()
+end
+PM -> PDA : readUserPreferencesLanguage()
+PM -> PDA : readUserPreferencesClusterSize()
+PM -> TDA : getSupportedLanguages()
+PM --> PC : preferences ready
+PC --> Frontend : preferences loaded
+
+Frontend -> GC : startApplication()
+GC -> PC : loadPreferences()
+GC --> Frontend : ready
+
+Frontend -> GC : initGame()
+GC -> GM : initGame(clusterSize)
+GM --> GC : board ready
+
+Frontend -> GC : flip(coords)
+GC -> GM : flip(coords)
+alt pending turn
+  GM -> GM : resolveTurn()
+end
+GM --> GC : flip result
+GC --> Frontend : updated board state
+
+Frontend -> GC : saveGame(path)
+GC -> GM : saveBoardState()
+GM --> GC : Board
+GC -> FMm : saveGame(path, SavedGame)
+FMm -> FM : saveGame(path, SavedGame)
+FM -> S : serialize(savedGame)
+S --> FM : json
+FM --> FMm : success
+FMm --> GC : success
+GC --> Frontend : save completed
+
+Frontend -> GC : loadGame(path)
+GC -> FMm : loadGame(path)
+FMm -> FM : loadGame(path)
+FM -> S : deserialize(json)
+S --> FM : SavedGame
+FM --> FMm : SavedGame
+FMm --> GC : SavedGame
+GC -> GM : loadBoardAndCluster(board, clusterSize)
+GM --> GC : loaded
+GC --> Frontend : game loaded
+
+Frontend -> TC : getTranslationOf(key)
+TC -> TM : getTranslationOf(key)
+TM -> PM : getLanguage()
+TM -> TDA : getTranslationOf(key, lang)
+TDA --> TM : translation
+TM --> TC : translation
+TC --> Frontend : translation
+@enduml

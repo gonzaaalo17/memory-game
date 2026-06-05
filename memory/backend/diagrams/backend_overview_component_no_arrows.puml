@@ -1,0 +1,37 @@
+@startuml
+skinparam componentStyle rectangle
+package "Frontend" {
+  component "Frontend" as FE
+}
+package "Backend Application" {
+  component "GameController" as GC
+  component "PreferencesController" as PC
+  component "TranslationController" as TC
+}
+package "Backend Business" {
+  component "GameModel" as GM
+  component "FileManagerModel" as FMm
+  component "PreferencesModel" as PM
+  component "TranslationModel" as TM
+}
+package "Backend Data Access" {
+  component "FileManager" as FM
+  component "Serializer" as S
+  component "PreferencesDataAccess" as PDA
+  component "TranslationDataAccess" as TDA
+}
+
+note right of GC
+  Central backend entry point for
+  game and persistence workflows.
+end note
+
+note right of PC
+  Preference lifecycle, validation, and
+  user settings persistence.
+end note
+
+note right of TC
+  Language lookup using current user prefs.
+end note
+@enduml

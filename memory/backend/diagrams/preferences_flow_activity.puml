@@ -1,0 +1,35 @@
+@startuml
+start
+:Frontend requests preference action;
+if (loadPreferences?) then (yes)
+  :PreferencesController.loadPreferences();
+  :PreferencesModel.loadPreferences();
+  if (preferences file exists?) then (yes)
+    :PreferencesPropertiesDataAccess.readUserPreferencesLanguage();
+    :PreferencesPropertiesDataAccess.readUserPreferencesClusterSize();
+  else (no)
+    :PreferencesPropertiesDataAccess.createDefaultTree();
+    :PreferencesPropertiesDataAccess.readUserPreferencesLanguage();
+    :PreferencesPropertiesDataAccess.readUserPreferencesClusterSize();
+  endif
+  :PreferencesModel.validateLanguage();
+  :PreferencesModel.validateCluster();
+  if (preferences valid?) then (yes)
+    :Preferences loaded and returned;
+  else (no)
+    stop
+  endif
+elseif (updateLanguage?) then (yes)
+  :PreferencesController.updateLanguage(newLanguage);
+  :PreferencesModel.updateLanguage(newLanguage);
+  :TranslationPropertiesDataAccess.getSupportedLanguages();
+  :PreferencesPropertiesDataAccess.updateUserPreferencesLanguage(newLanguage);
+  :Return success;
+elseif (updateClusterSize?) then (yes)
+  :PreferencesController.updateClusterSize(size);
+  :PreferencesModel.updateClusterSize(size);
+  :PreferencesPropertiesDataAccess.updateUserPreferencesClusterSize(size);
+  :Return success;
+endif
+stop
+@enduml

@@ -1,0 +1,90 @@
+@startuml
+package application {
+  class PreferencesController {
+    - static PreferencesController myself
+    - PreferencesBusinessInterface preferencesModel
+    + static PreferencesController getInstance()
+    + PreferencesBusinessInterface loadPreferences() throws ClusterSizeException, InvalidLanguageException, IOException
+    + void updateLanguage(String newLanguage) throws InvalidLanguageException, IOException
+    + void updateClusterSize(int size) throws IOException, ClusterSizeException
+    + int[] getAllowedClusterSizes()
+    + List<String> getAllowedLanguages()
+    + String getCurrentLanguage()
+    + int getClusterSize()
+    + static void resetInstance()
+  }
+  interface PreferencesBusinessInterface {
+    + void loadPreferences() throws IOException, InvalidLanguageException, ClusterSizeException
+    + String getLanguage()
+    + void updateLanguage(String newLan) throws IOException, InvalidLanguageException
+    + int getClusterSize()
+    + void updateClusterSize(int size) throws IOException, ClusterSizeException
+    + int[] getAllowedClusterSizes()
+    + List<String> getSupportedLanguages()
+  }
+}
+package business {
+  class PreferencesModel {
+    - static PreferencesModel myself
+    - PreferencesDataAccessInterface preferencesDataAccess
+    - TranslationDataAccessInterface translationPropertiesDataAccess
+    - int[] allowed_clusters
+    - String languageUsed
+    - int clusterSize
+    + static PreferencesModel getInstance()
+    + int[] getAllowedClusterSizes()
+    + List<String> getSupportedLanguages()
+    + void loadPreferences() throws IOException, InvalidLanguageException, ClusterSizeException
+    + String getLanguage()
+    + void updateLanguage(String newLan) throws IOException, InvalidLanguageException
+    + int getClusterSize()
+    + void updateClusterSize(int size) throws IOException, ClusterSizeException
+  }
+}
+package dataaccess {
+  interface PreferencesDataAccessInterface {
+    + boolean preferencesExist()
+    + void createDefaultTree() throws IOException
+    + String readUserPreferencesLanguage() throws IOException
+    + void updateUserPreferencesLanguage(String newLan) throws IOException
+    + int readUserPreferencesClusterSize() throws IOException
+    + void updateUserPreferencesClusterSize(int newSize) throws IOException
+  }
+  class PreferencesPropertiesDataAccess {
+    - static PreferencesPropertiesDataAccess myself
+    - Path config_path
+    - String currentUserHome
+    + static PreferencesPropertiesDataAccess getInstance()
+    + boolean preferencesExist()
+    + void createDefaultTree() throws IOException
+    + String readUserPreferencesLanguage() throws IOException
+    + void updateUserPreferencesLanguage(String newLan) throws IOException
+    + int readUserPreferencesClusterSize() throws IOException
+    + void updateUserPreferencesClusterSize(int newSize) throws IOException
+  }
+  interface TranslationDataAccessInterface {
+    + List<String> getSupportedLanguages()
+    + String getTranslationOf(String key, String lang)
+  }
+  class TranslationPropertiesDataAccess {
+    - static TranslationPropertiesDataAccess myself
+    - List<String> languageAvaiable
+    + static TranslationPropertiesDataAccess getInstance()
+    + List<String> getSupportedLanguages()
+    + String getTranslationOf(String key, String lang)
+  }
+}
+
+PreferencesModel ..|> PreferencesBusinessInterface
+PreferencesPropertiesDataAccess ..|> PreferencesDataAccessInterface
+TranslationPropertiesDataAccess ..|> TranslationDataAccessInterface
+
+PreferencesController --> PreferencesModel
+PreferencesModel --> PreferencesDataAccessInterface
+PreferencesModel --> TranslationDataAccessInterface
+
+note right of PreferencesController
+  Manages user preference lifecycle
+  and exposes settings to frontend.
+end note
+@enduml

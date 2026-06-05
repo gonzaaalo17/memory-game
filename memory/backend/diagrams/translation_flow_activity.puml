@@ -1,0 +1,10 @@
+@startuml
+start
+:Frontend requests translation key;
+:TranslationController.getTranslationOf(key);
+:TranslationModel.getLanguage();
+:TranslationPropertiesDataAccess.getTranslationOf(key, lang);
+:Translation string retrieved;
+:TranslationController returns translation;
+stop
+@enduml
