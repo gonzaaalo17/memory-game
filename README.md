@@ -1,93 +1,236 @@
-# group04
+# Memory Game
 
+A Java desktop application for a single-player memory game, developed as a multi-module project with a dedicated backend and frontend. The implementation follows the MVC pattern and is designed around a layered backend architecture, while the frontend includes both a JavaFX graphical interface and a CLI entry point. The project is built for Java 21 and JavaFX 21, and it includes support for localized UI text, persistence, preferences, and game state management.
 
+## Project summary
 
-## Getting started
+This project implements a classic memory game in which the player must find matching symbol groups on a fixed 6x8 board. The board is populated with capital letters from the English alphabet, and gameplay is based on a configurable cluster size. The user can choose cluster sizes of 2, 3, 4, 6, or 8, which changes how many cards are flipped during each turn.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The application is designed to satisfy the course requirements for a Java desktop project, including:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- game creation and restart
+- save/load round persistence
+- clean quit behavior with unsaved-change warnings
+- preferences management
+- language selection with locale-aware i18n
+- help and credits dialogs
+- desktop GUI layout and terminal fallback interface
+- layered backend design and structured frontend interaction
 
-## Add your files
+## Current status
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+The repository now reflects a more complete implementation than the initial scaffolding. The project includes:
 
+- a backend module with application, business, and data access responsibilities
+- a frontend module with GUI and CLI frontends
+- JavaFX views for the menu bar, toolbar, board, preferences, and feedback area
+- controller and event-driven communication between model and UI
+- command-based interaction for actions such as save, load, quit, new game, and language changes
+- persistence logic for saved game files and configuration values
+- user preferences handling with cold-reload behavior after restart
+
+## Main features
+
+### Gameplay
+
+- Start a new round
+- Save a round to disk
+- Load a saved round from disk
+- Quit the application cleanly without silently discarding progress
+- Use a fixed 6x8 board
+- Use capital letters from the English alphabet as card symbols
+- Match cards in groups defined by the chosen cluster size
+- Resolve turns according to cluster size rules
+- Detect when the game is finished
+
+### User preferences and configuration
+
+- Set and persist application preferences
+- Change the default cluster size for new games
+- Change the active language and region via locale configuration
+- Reload preferences only after restarting the application
+- Handle invalid or corrupted preferences safely by failing startup with a clear message
+
+### Interfaces
+
+- JavaFX desktop GUI
+- Menu bar and toolbar layout
+- Central board area and feedback panel
+- CLI entry point for terminal-based interaction
+- Help, about, and application info dialogs
+
+### Localization
+
+- Support for at least English and Italian
+- Locale-aware language selection
+- UI strings and feedback text separated from logic to support future translations
+
+## Architecture
+
+The project follows the MVC architectural pattern and separates responsibilities across the application.
+
+### Backend architecture
+
+The backend is divided into layered modules:
+
+- application layer: controllers and high-level orchestration
+- business layer: game rules, board state, card state, and domain logic
+- data access layer: persistence, preferences handling, and file management
+
+This structure is reflected in classes such as:
+
+- GameController
+- GameModel
+- PreferencesController
+- PreferencesModel
+- FileManagerModel
+- TranslationPropertiesDataAccess
+- Serializer
+
+### Frontend architecture
+
+The frontend contains the JavaFX and CLI presentation layer and implements interaction workflows using:
+
+- controllers
+- event bus communication
+- command objects for actions
+- model classes for state and updates
+- FXML-based view components and dialog views
+
+Examples of the frontend structure include:
+
+- MainGui
+- MainCli
+- MainFx
+- MenuBarViewFxml
+- ToolBarViewFxml
+- GameBoardViewFxml
+- PreferencesViewFxml
+- UserFeedbackViewFxml
+
+## Project structure
+
+```text
+memory/
+├── README.md
+├── .github/
+├── backend/
+│   ├── pom.xml
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   └── target/
+├── frontend/
+│   ├── pom.xml
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   └── target/
+├── git_routine.txt
+├── status.txt
+└── .gitignore
 ```
-cd existing_repo
-git remote add origin https://gitlab-edu.supsi.ch/dti-isin/labingsw/labingsw01/20252026/memory/group04.git
-git branch -M main
-git push -uf origin main
+
+## Technology stack
+
+- Java 21
+- JavaFX 21
+- Maven
+- Java standard serialization / file-based persistence
+- Locale-based resource bundles for translations
+- Multi-module build structure
+
+## Game behavior and rules
+
+The application is intended to behave according to the project specification:
+
+1. The app starts without an active game, leaving the board disabled until the user opens or creates one.
+2. The user can start a new game, select or change cluster size, and begin matching cards.
+3. The game tracks unsaved changes so that the user is warned before closing, starting a new game, or loading another one.
+4. When a turn is complete, the game checks whether all selected cards match.
+5. If matched, the cards remain visible; otherwise, they are hidden again after a short delay or after the next interaction.
+6. A saved game includes enough information to reload the board and the original cluster size.
+
+## Preferences and invalid configuration handling
+
+User preferences are loaded at application startup. The design follows the course requirement that preferences are cold reloaded, meaning that any new changes are applied only after restarting the application.
+
+If the preferences file is missing, corrupted, or contains invalid values, the application is expected to fail safely and print a clear message to the console indicating that the configuration is invalid and must be fixed or reset.
+
+## GUI layout
+
+The JavaFX UI follows a standard desktop application layout:
+
+- top menu bar
+- toolbar below the menu bar
+- game board in the center
+- feedback/log area at the bottom
+
+This matches the required desktop integration and user workflow described by the project specification.
+
+## CLI support
+
+The frontend module also includes a CLI entry point. The terminal interface is designed to support gameplay and command-driven interaction, with board output after actions and direct user input for commands or coordinates.
+
+## Persistence and safety
+
+The application includes explicit save and load flows instead of silently autosaving. Important safety requirements are reflected in the design:
+
+- warn before quitting with unsaved game progress
+- warn before starting a new game if the current game has unsaved changes
+- warn before loading a saved game if existing progress would be lost
+- use Save and Save as... behavior consistently
+
+## Build and execution
+
+From the project root, build the application with Maven:
+
+```bash
+mvn clean package
 ```
 
-## Integrate with your tools
+### Run the GUI
 
-* [Set up project integrations](https://gitlab-edu.supsi.ch/dti-isin/labingsw/labingsw01/20252026/memory/group04/-/settings/integrations)
+From the frontend module:
 
-## Collaborate with your team
+```bash
+cd frontend
+mvn clean package -Pgui
+java -jar target/memory-gui-jar-with-dependencies.jar
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Run the CLI version
 
-## Test and Deploy
+```bash
+cd frontend
+mvn clean package -Pcli
+java -jar target/memory-cli-jar-with-dependencies.jar
+```
 
-Use the built-in continuous integration in GitLab.
+## Academic context
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+This project is intended to satisfy a formal software engineering assignment and includes the expected project conventions for:
 
-***
+- multi-module Java development
+- layered backend design
+- MVC frontend interaction
+- desktop application behavior
+- persistence and preference configuration
+- internationalization
+- presentation and defense requirements for the course
 
-# Editing this README
+## Credits
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Application name: Memory
 
-## Suggestions for a good README
+Version: 1.0
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Technology: Java 21 + JavaFX 21
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This repository is currently used for academic project work. If your course or institution requires a specific license, add it here before sharing or publishing the project externally.
